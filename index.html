@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Smart Room Monitor</title>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+</head>
+<body style="font-family:sans-serif; text-align:center; margin-top:50px;">
+  <h1>Smart Room Monitor</h1>
+  <h2 id="temp">Temperature: -- C</h2>
+  <h2 id="hum">Humidity: -- %</h2>
+  <br>
+  <button onclick="send('ON')" style="padding:10px 20px;">LED ON</button>
+  <button onclick="send('OFF')" style="padding:10px 20px;">LED OFF</button>
+
+  <script>
+    const client = mqtt.connect('wss://broker.hivemq.com:8884/mqtt');
+    client.on('connect', () => {
+      client.subscribe('iot/capstone/sensor');
+    });
+    client.on('message', (topic, message) => {
+      let data = JSON.parse(message.toString());
+      document.getElementById('temp').innerText = 'Temperature: ' + data.temp + ' C';
+      document.getElementById('hum').innerText = 'Humidity: ' + data.humidity + ' %';
+    });
+    function send(value) {
+      client.publish('iot/capstone/led', value);
+    }
+  </script>
+</body>
+</html>
